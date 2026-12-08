@@ -35,6 +35,11 @@ jobs:
       - name: Run unit, MockMvc, ArchUnit, contract & Testcontainers ITs
         run: ./mvnw -B verify
 
+      - name: Print test failure summaries
+        if: failure()
+        run: |
+          find target/surefire-reports target/failsafe-reports -name "*.txt" -exec head -n 100 {} + 2>/dev/null || true
+
       - name: Report JaCoCo overall & critical security coverage
         if: always()
         run: |
