@@ -71,21 +71,17 @@ jobs:
 
       - name: Verify live Docker Compose services & app startup
         run: |
-          docker compose --profile full up -d
+          docker compose --profile full up -d --wait
           trap 'docker compose --profile full down -v' EXIT
-          for i in $(seq 1 30); do
-            if docker exec starter-mongodb mongosh --quiet --eval "db.adminCommand('ping').ok" >/dev/null 2>&1; then
-              break
-            fi
-            sleep 2
-          done
           ./mvnw -B package -DskipTests
+          JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*-plain.jar" | head -n 1)
           JWT_HMAC_SECRET="ci-verification-jwt-hmac-secret-32-chars" \
           FEATURE_REDIS=true \
           FEATURE_RABBITMQ=true \
           FEATURE_EMAIL=true \
+          SPRING_MAIL_HOST=localhost \
           SPRING_MAIL_PORT=1025 \
-          java -jar target/*.jar --server.port=18080 > target/app-startup.log 2>&1 &
+          java -jar "$JAR_FILE" --server.port=18080 > target/app-startup.log 2>&1 &
           APP_PID=$!
           trap 'kill $APP_PID >/dev/null 2>&1 || true; docker compose --profile full down -v' EXIT
           for i in $(seq 1 30); do
