@@ -2,7 +2,7 @@
 
 Enterprise-grade, modular, security-first **Spring Boot 3.5 + Java 21 + MongoDB** backend starter kit designed to pair seamlessly with `nextjs-core-starter` (trusted server BFF) and `react-admin-starter` (browser SPA with `HttpOnly` refresh cookies).
 
-> **License**: Pending owner approval.
+> **License**: MIT ([LICENSE](LICENSE))
 
 ---
 

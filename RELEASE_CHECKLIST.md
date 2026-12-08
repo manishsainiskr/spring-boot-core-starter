@@ -7,6 +7,6 @@
 - [x] `ProductionConfigValidator` fails closed on missing/weak production secrets
 - [x] Multi-stage non-root `Dockerfile`, `compose.yml`, and `.github/workflows/ci.yml` present
 - [x] `scripts/setup.mjs`, `scripts/generate-module.mjs`, and `scripts/generate-crud.mjs` verified in isolated `%TEMP%` workspace
-- [ ] **Pending Owner Action**: Select and add `LICENSE` file (pending owner approval)
+- [x] `LICENSE` file added (MIT)
 - [ ] **Pending Environment**: Run `docker build` and `compose.yml` + Testcontainers integration suite in a Docker-enabled environment
-- [ ] **Pending Network**: Run `./mvnw dependency-check:check` (OWASP) in CI or online environment
+- [ ] **Pending Network / NVD API Key**: Run `./mvnw dependency-check:check -DnvdApiKey=<key>` in CI or online environment

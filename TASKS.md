@@ -2,7 +2,7 @@
 
 > **Repository**: `d:\workspace\tools\starter-kit\spring-boot-core-starter\` (independent Git repo, separate from `nextjs-core-starter` and `react-admin-starter`)
 > **Target Runtime**: Java 21 LTS (`21.0.10` verified), Spring Boot `3.5.16` BOM, MongoDB, Maven `3.9.12` (with Maven Wrapper)
-> **License**: Pending owner approval
+> **License**: MIT (`LICENSE`)
 
 ---
 
