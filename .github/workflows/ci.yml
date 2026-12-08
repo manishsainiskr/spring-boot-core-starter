@@ -1,13 +1,15 @@
-name: CI
+name: CI Release Verification
 
 on:
   push:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
 
 jobs:
-  build-and-test:
+  verify:
+    name: Build, Testcontainers, Docker & OWASP Verification
     runs-on: ubuntu-latest
 
     steps:
@@ -21,12 +23,96 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Verify formatting and run test suite
-        run: chmod +x mvnw && ./mvnw -B spotless:check test
+      - name: Verify Maven Wrapper
+        run: |
+          test -f mvnw
+          test -f .mvn/wrapper/maven-wrapper.properties
+          chmod +x mvnw
+          ./mvnw --version
 
-      - name: Upload JaCoCo coverage report
+      - name: Check Spotless formatting
+        run: ./mvnw -B spotless:check
+
+      - name: Run unit, MockMvc, ArchUnit, contract & Testcontainers ITs
+        run: ./mvnw -B verify
+
+      - name: Report JaCoCo overall & critical security coverage
+        if: always()
+        run: |
+          if [ ! -f target/site/jacoco/jacoco.csv ]; then
+            echo "::error::JaCoCo report not found"
+            exit 1
+          fi
+          awk -F',' '
+            NR>1 {
+              all_c += $8; all_m += $9;
+              if ($2 ~ /^com\.starter\.core\.(security|modules\.auth|modules\.session)/) {
+                sec_c += $8; sec_m += $9;
+              }
+            }
+            END {
+              printf "Overall line coverage: %d/%d (%.1f%%)\n", all_c, all_c+all_m, (all_c+all_m>0 ? 100.0*all_c/(all_c+all_m) : 0);
+              printf "Critical auth/security line coverage: %d/%d (%.1f%%)\n", sec_c, sec_c+sec_m, (sec_c+sec_m>0 ? 100.0*sec_c/(sec_c+sec_m) : 0);
+            }
+          ' target/site/jacoco/jacoco.csv
+
+      - name: Validate Docker Compose & build Docker image
+        run: |
+          docker compose --profile full config -q
+          docker build -t spring-boot-core-starter:ci .
+
+      - name: Verify live Docker Compose services & app startup
+        run: |
+          docker compose --profile full up -d
+          trap 'docker compose --profile full down -v' EXIT
+          for i in $(seq 1 30); do
+            if docker exec starter-mongodb mongosh --quiet --eval "db.adminCommand('ping').ok" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          ./mvnw -B package -DskipTests
+          JWT_HMAC_SECRET="ci-verification-jwt-hmac-secret-32-chars" \
+          FEATURE_REDIS=true \
+          FEATURE_RABBITMQ=true \
+          FEATURE_EMAIL=true \
+          SPRING_MAIL_PORT=1025 \
+          java -jar target/*.jar --server.port=18080 > target/app-startup.log 2>&1 &
+          APP_PID=$!
+          trap 'kill $APP_PID >/dev/null 2>&1 || true; docker compose --profile full down -v' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:18080/api/v1/health | grep -q '"status":"ok"'; then
+              echo "Live application health check passed."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat target/app-startup.log
+          exit 1
+
+      - name: Cache OWASP NVD database
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: owasp-nvd-v2-${{ runner.os }}
+
+      - name: Run OWASP Dependency-Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          if [ -z "${NVD_API_KEY}" ]; then
+            echo "::error::Mandatory secret NVD_API_KEY is not configured. Refusing to skip OWASP Dependency-Check."
+            exit 1
+          fi
+          ./mvnw -B dependency-check:check -DnvdApiKey="${NVD_API_KEY}" -Dformat=ALL
+
+      - name: Upload test, coverage & OWASP reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jacoco-report
-          path: target/site/jacoco/
+          name: release-verification-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+            target/site/jacoco/
+            target/dependency-check-report.*
