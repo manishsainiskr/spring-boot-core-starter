@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body style="font-family: Arial, sans-serif; color: #1f2937;">
+  <h2 th:text="${appName} + ' — Email Verification'">Email Verification</h2>
+  <p>Please verify your email address using the link or code provided.</p>
+  <p><strong th:text="${verificationToken}">TOKEN</strong></p>
+</body>
+</html>

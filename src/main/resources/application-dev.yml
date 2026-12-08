@@ -1,0 +1,8 @@
+app:
+  security:
+    jwt:
+      hmac-secret: ${JWT_HMAC_SECRET:dev-only-64-byte-signing-secret-do-not-use-in-production-987654321}
+    otp:
+      hmac-secret: ${OTP_HMAC_SECRET:dev-only-otp-hmac-secret-key-32b}
+    cookie:
+      secure: false

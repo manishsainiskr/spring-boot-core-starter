@@ -1,0 +1,120 @@
+spring:
+  application:
+    name: ${APP_NAME:spring-boot-core-starter}
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/starter_core}
+      auto-index-creation: ${MONGODB_AUTO_INDEX:false}
+    redis:
+      repositories:
+        enabled: ${FEATURE_REDIS:false}
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: ${FEATURE_RABBITMQ:false}
+      direct:
+        auto-startup: ${FEATURE_RABBITMQ:false}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 25MB
+  messages:
+    basename: messages/messages
+    encoding: UTF-8
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  health:
+    redis:
+      enabled: ${FEATURE_REDIS:false}
+    rabbit:
+      enabled: ${FEATURE_RABBITMQ:false}
+    mail:
+      enabled: ${FEATURE_EMAIL:false}
+
+springdoc:
+  api-docs:
+    enabled: ${FEATURE_SWAGGER:true}
+  swagger-ui:
+    enabled: ${FEATURE_SWAGGER:true}
+
+app:
+  name: ${APP_NAME:spring-boot-core-starter}
+  api-version: v1
+  default-timezone: ${APP_TIMEZONE:UTC}
+  default-locale: ${APP_LOCALE:en}
+  pagination:
+    default-page-size: 20
+    max-page-size: 100
+  mongo:
+    transactions-enabled: ${MONGODB_TRANSACTIONS_ENABLED:false}
+    auto-index-creation: false
+    migrations-enabled: true
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  storage:
+    provider: ${STORAGE_PROVIDER:local}
+    local-base-path: ${STORAGE_LOCAL_PATH:./uploads}
+    s3-bucket: ${S3_BUCKET:}
+    s3-region: ${S3_REGION:us-east-1}
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:spring-boot-core-starter}
+      audience: ${JWT_AUDIENCE:starter-clients}
+      hmac-secret: ${JWT_HMAC_SECRET:}
+      rsa-public-key-pem: ${JWT_RSA_PUBLIC_KEY:}
+      rsa-private-key-pem: ${JWT_RSA_PRIVATE_KEY:}
+      access-expiration-seconds: ${JWT_ACCESS_EXPIRATION_SECONDS:900}
+      refresh-expiration-seconds: ${JWT_REFRESH_EXPIRATION_SECONDS:604800}
+    cookie:
+      secure: ${COOKIE_SECURE:false}
+      http-only: true
+      same-site: ${COOKIE_SAME_SITE:Lax}
+    bff:
+      enabled: ${BFF_ENABLED:false}
+      service-id: ${BFF_SERVICE_ID:nextjs-bff}
+      service-secret: ${BFF_SERVICE_SECRET:}
+    otp:
+      hmac-secret: ${OTP_HMAC_SECRET:}
+    bootstrap-admin:
+      enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+      email: ${BOOTSTRAP_ADMIN_EMAIL:}
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  features:
+    registration: ${FEATURE_REGISTRATION:true}
+    email-verification: ${FEATURE_EMAIL_VERIFICATION:false}
+    mobile-verification: ${FEATURE_MOBILE_VERIFICATION:false}
+    password-reset: ${FEATURE_PASSWORD_RESET:true}
+    redis: ${FEATURE_REDIS:false}
+    rabbitmq: ${FEATURE_RABBITMQ:false}
+    email: ${FEATURE_EMAIL:false}
+    sms: ${FEATURE_SMS:false}
+    push-notifications: ${FEATURE_PUSH_NOTIFICATIONS:false}
+    file-storage: ${FEATURE_FILE_STORAGE:true}
+    s3-storage: ${FEATURE_S3_STORAGE:false}
+    websocket: ${FEATURE_WEBSOCKET:false}
+    notifications: ${FEATURE_NOTIFICATIONS:true}
+    audit-logs: ${FEATURE_AUDIT_LOGS:true}
+    multi-tenancy: ${FEATURE_MULTI_TENANCY:false}
+    rate-limiting: ${FEATURE_RATE_LIMITING:true}
+    idempotency: ${FEATURE_IDEMPOTENCY:true}
+    scheduling: ${FEATURE_SCHEDULING:true}
+    swagger: ${FEATURE_SWAGGER:true}
+    metrics: ${FEATURE_METRICS:true}
+    example-module: ${FEATURE_EXAMPLE_MODULE:true}

@@ -1,0 +1,17 @@
+springdoc:
+  api-docs:
+    enabled: ${FEATURE_SWAGGER:false}
+  swagger-ui:
+    enabled: ${FEATURE_SWAGGER:false}
+
+app:
+  mongo:
+    transactions-enabled: true
+  security:
+    cookie:
+      secure: true
+      same-site: Strict
+  features:
+    swagger: ${FEATURE_SWAGGER:false}
+    example-module: false
+    multi-tenancy: false

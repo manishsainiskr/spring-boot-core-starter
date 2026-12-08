@@ -1,0 +1,21 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+      - org.springframework.boot.autoconfigure.mail.MailSenderAutoConfiguration
+
+app:
+  mongo:
+    migrations-enabled: false
+  security:
+    jwt:
+      hmac-secret: test-only-64-byte-signing-secret-key-for-unit-and-mockmvc-tests-1234
+    otp:
+      hmac-secret: test-only-otp-hmac-secret-key-32b
+    cookie:
+      secure: false
+    rate-limit:
+      enabled: false
+  features:
+    scheduling: false

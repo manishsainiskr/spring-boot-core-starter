@@ -1,0 +1,9 @@
+.git
+.mvn/wrapper/maven-wrapper.jar
+target
+.env
+.env.local
+*.log
+docs
+tests
+uploads

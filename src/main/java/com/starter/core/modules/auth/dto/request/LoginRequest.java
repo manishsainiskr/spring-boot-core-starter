@@ -1,0 +1,7 @@
+package com.starter.core.modules.auth.dto.request;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public record LoginRequest(
+        @NotBlank @Email String email, @NotBlank String password, Boolean rememberMe) {}

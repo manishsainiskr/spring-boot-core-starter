@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body style="font-family: Arial, sans-serif; color: #1f2937;">
+  <h2 th:text="${appName} + ' — New Sign-In Detected'">New Sign-In Detected</h2>
+  <p>A new sign-in to your account was detected:</p>
+  <ul>
+    <li>IP Address: <span th:text="${ipAddress}">unknown</span></li>
+    <li>User-Agent: <span th:text="${userAgent}">unknown</span></li>
+  </ul>
+</body>
+</html>

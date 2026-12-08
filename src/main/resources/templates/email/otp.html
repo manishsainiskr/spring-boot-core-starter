@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body style="font-family: Arial, sans-serif; color: #1f2937;">
+  <h2 th:text="${appName} + ' — Verification Code'">Verification Code</h2>
+  <p>Your one-time verification code is:</p>
+  <p style="font-size: 24px; font-weight: bold; letter-spacing: 4px;" th:text="${otpCode}">000000</p>
+  <p>This code expires in <span th:text="${expiresMinutes}">5</span> minute(s). Do not share it with anyone.</p>
+</body>
+</html>
