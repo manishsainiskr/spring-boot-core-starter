@@ -35,7 +35,6 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.IndexInfo;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -43,11 +42,11 @@ import org.springframework.web.client.RestClient;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.RabbitMQContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
-@ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class InfrastructureIntegrationIT {
 
@@ -63,7 +62,9 @@ class InfrastructureIntegrationIT {
 
     @Container
     static final GenericContainer<?> MAILPIT =
-            new GenericContainer<>("axllent/mailpit:latest").withExposedPorts(1025, 8025);
+            new GenericContainer<>("axllent/mailpit:latest")
+                    .withExposedPorts(1025, 8025)
+                    .waitingFor(Wait.forHttp("/api/v1/messages").forPort(8025));
 
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {

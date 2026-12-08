@@ -9,7 +9,7 @@ on:
 
 jobs:
   verify:
-    name: Build, Testcontainers, Docker & OWASP Verification
+    name: Build, Testcontainers, Docker & JaCoCo
     runs-on: ubuntu-latest
 
     steps:
@@ -25,9 +25,8 @@ jobs:
 
       - name: Verify Maven Wrapper
         run: |
-          test -f mvnw
+          test -x mvnw
           test -f .mvn/wrapper/maven-wrapper.properties
-          chmod +x mvnw
           ./mvnw --version
 
       - name: Check Spotless formatting
@@ -45,14 +44,18 @@ jobs:
           fi
           awk -F',' '
             NR>1 {
-              all_c += $8; all_m += $9;
+              all_lc += $8; all_lm += $9;
+              all_bc += $6; all_bm += $7;
               if ($2 ~ /^com\.starter\.core\.(security|modules\.auth|modules\.session)/) {
-                sec_c += $8; sec_m += $9;
+                sec_lc += $8; sec_lm += $9;
+                sec_bc += $6; sec_bm += $7;
               }
             }
             END {
-              printf "Overall line coverage: %d/%d (%.1f%%)\n", all_c, all_c+all_m, (all_c+all_m>0 ? 100.0*all_c/(all_c+all_m) : 0);
-              printf "Critical auth/security line coverage: %d/%d (%.1f%%)\n", sec_c, sec_c+sec_m, (sec_c+sec_m>0 ? 100.0*sec_c/(sec_c+sec_m) : 0);
+              printf "Overall line coverage: %d/%d (%.1f%%)\n", all_lc, all_lc+all_lm, (all_lc+all_lm>0 ? 100.0*all_lc/(all_lc+all_lm) : 0);
+              printf "Overall branch coverage: %d/%d (%.1f%%)\n", all_bc, all_bc+all_bm, (all_bc+all_bm>0 ? 100.0*all_bc/(all_bc+all_bm) : 0);
+              printf "Critical auth/security line coverage: %d/%d (%.1f%%)\n", sec_lc, sec_lc+sec_lm, (sec_lc+sec_lm>0 ? 100.0*sec_lc/(sec_lc+sec_lm) : 0);
+              printf "Critical auth/security branch coverage: %d/%d (%.1f%%)\n", sec_bc, sec_bc+sec_bm, (sec_bc+sec_bm>0 ? 100.0*sec_bc/(sec_bc+sec_bm) : 0);
             }
           ' target/site/jacoco/jacoco.csv
 
@@ -90,6 +93,31 @@ jobs:
           cat target/app-startup.log
           exit 1
 
+      - name: Upload test & coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-coverage-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+            target/site/jacoco/
+
+  owasp:
+    name: OWASP Dependency-Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
       - name: Cache OWASP NVD database
         uses: actions/cache@v4
         with:
@@ -101,18 +129,14 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           if [ -z "${NVD_API_KEY}" ]; then
-            echo "::error::Mandatory secret NVD_API_KEY is not configured. Refusing to skip OWASP Dependency-Check."
+            echo "::error::Mandatory secret NVD_API_KEY is not configured. Configure NVD_API_KEY in Repository Settings -> Secrets and variables -> Actions."
             exit 1
           fi
           ./mvnw -B dependency-check:check -DnvdApiKey="${NVD_API_KEY}" -Dformat=ALL
 
-      - name: Upload test, coverage & OWASP reports
+      - name: Upload OWASP vulnerability report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: release-verification-reports
-          path: |
-            target/surefire-reports/
-            target/failsafe-reports/
-            target/site/jacoco/
-            target/dependency-check-report.*
+          name: owasp-dependency-check-report
+          path: target/dependency-check-report.*
