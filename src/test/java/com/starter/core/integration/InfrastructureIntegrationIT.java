@@ -88,7 +88,7 @@ class InfrastructureIntegrationIT {
 
         registry.add(
                 "app.security.jwt.hmac-secret",
-                () -> "integration-test-jwt-hmac-secret-minimum-32-chars");
+                () -> "integration-test-64-byte-jwt-hmac-secret-key-for-hs512-signing-1234");
     }
 
     @Autowired private TestRestTemplate restTemplate;

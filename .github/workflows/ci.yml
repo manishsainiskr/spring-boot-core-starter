@@ -62,7 +62,7 @@ jobs:
               printf "Critical auth/security line coverage: %d/%d (%.1f%%)\n", sec_lc, sec_lc+sec_lm, (sec_lc+sec_lm>0 ? 100.0*sec_lc/(sec_lc+sec_lm) : 0);
               printf "Critical auth/security branch coverage: %d/%d (%.1f%%)\n", sec_bc, sec_bc+sec_bm, (sec_bc+sec_bm>0 ? 100.0*sec_bc/(sec_bc+sec_bm) : 0);
             }
-          ' target/site/jacoco/jacoco.csv
+          ' target/site/jacoco/jacoco.csv | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Validate Docker Compose & build Docker image
         run: |
