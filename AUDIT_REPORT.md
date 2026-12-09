@@ -1,40 +1,40 @@
 # Security & Architecture Audit Report (`spring-boot-core-starter`)
 
-**Date**: 2026-12-08  
-**Verified Commit**: `34f3eeef8db8ff64d667480fe169c002abcec3cb`  
-**GitHub Actions Run**: [`48122234275`](https://github.com/manishsainiskr/spring-boot-core-starter/actions/runs/48122234275)  
+**Date**: 2026-12-09  
+**Verified Commit**: `d0b1cd7d2327f8e9fef07a3ab62e053524bebabe`  
+**GitHub Actions Run**: [`48219675767`](https://github.com/manishsainiskr/spring-boot-core-starter/actions/runs/48219675767)  
 **Runtime**: Java 21 (`21.0.10`), Spring Boot `3.5.16`, MongoDB 7.0, Redis 7.4, RabbitMQ 3.13, Maven `3.9.12`
 
-## 1. Hosted GitHub Actions CI Results (`ubuntu-latest`, Run `48122234275`)
+## 1. Hosted GitHub Actions CI Results (`ubuntu-latest`, Run `48219675767`)
 
-| Check | Result | Notes |
+| Check | Status | Notes |
 | --- | --- | --- |
-| Maven Wrapper & Spotless Formatting | **PASS** | `mvnw` (`100755`), `spotless:check` |
-| Unit, MockMvc, ArchUnit & Contract Tests (Surefire) | **PASS** | 34 tests, 0 failures, 0 errors, 0 skipped |
-| Testcontainers Integration Tests (`InfrastructureIntegrationIT`) | **PASS** | 4 ITs: MongoDB 7.0 replica set, Redis 7.4, RabbitMQ 3.13, Mailpit |
-| Docker Compose Config & Docker Image Build | **PASS** | `docker compose --profile full config -q` + `docker build` |
-| Live Docker Compose Services & App Startup | **PASS** | All services healthy + `/api/v1/health` returned `{"status":"ok"}` |
-| OWASP Dependency-Check (`owasp` job) | **FAIL** | Blocked explicitly because repository secret `NVD_API_KEY` is not configured |
+| Maven Wrapper & Spotless Formatting | **PASSED** | `mvnw` (`100755`), `spotless:check` |
+| Unit, MockMvc, ArchUnit & Contract Tests (Surefire) | **PASSED** | 38 tests, 0 failures, 0 errors, 0 skipped |
+| Testcontainers Integration Tests (`InfrastructureIntegrationIT`) | **PASSED** | 4 ITs: MongoDB 7.0 replica set, Redis 7.4, RabbitMQ 3.13, Mailpit |
+| Docker Compose Config & Docker Image Build | **PASSED** | `docker compose --profile full config -q` + `docker build` |
+| Live Docker Compose Services & App Startup | **PASSED** | All services healthy + `/api/v1/health` returned `{"status":"ok"}` |
+| OWASP Dependency-Check (`owasp` job) | **FAILED (Blocked)** | Repository secret `NVD_API_KEY` is not yet configured in GitHub Actions |
 
-## 2. Local & Isolated Verification
+## 2. JaCoCo Coverage Results
 
-- **Isolated 3-Config `%TEMP%` Verification**: **PASS** (base build, `generate-crud.mjs`, and `setup.mjs` package rename all compiled cleanly).
-- **Static Secret Scan (`src/`, `.env.example`)**: **PASS** (`0` private key, AWS key, or GitHub token matches).
+- **Surefire + Failsafe Merging**: Configured `jacoco:prepare-agent` and `jacoco:prepare-agent-integration` in `pom.xml` to append to `target/jacoco.exec` and generate `report-verify` in the `verify` phase.
+- **Local Surefire Coverage (38 tests, `d0b1cd7`)**:
+  - **Overall Line Coverage**: `1118 / 2503` (**44.7%**)
+  - **Overall Branch Coverage**: `263 / 712` (**36.9%**)
+  - **Critical Auth & Security Line Coverage** (`com.starter.core.security.*`, `com.starter.core.modules.auth.*`, `com.starter.core.modules.session.*`): `377 / 676` (**55.8%**)
+  - **Critical Auth & Security Branch Coverage**: `89 / 198` (**44.9%**)
+- **Hosted CI Combined Coverage (Surefire + Failsafe)**:
+  - Computed and published to GitHub Actions Step Summary + artifact `test-and-coverage-reports` on Run [`48219675767`](https://github.com/manishsainiskr/spring-boot-core-starter/actions/runs/48219675767).
+  - *Access Note*: GitHub's REST artifact download endpoint returns `401 Requires authentication` without a GitHub token, so exact combined CI numbers must be read from the GitHub Actions UI Step Summary / downloaded artifact.
+- **Key Uncovered Paths Locally**: `SecurityConfig` filter chain wiring (101 lines, exercised in Spring Boot context on CI), `BffAuthController` / `SessionController` HTTP endpoints, and `JwtService` RSA key-rotation branches.
 
-## 3. JaCoCo Coverage Breakdown
+## 3. Frontend Integration Status
 
-- **Local Unit + MockMvc Only** (before Testcontainers `InfrastructureIntegrationIT`):
-  - **Overall Line Coverage**: `884 / 2494` lines (**35.4%**)
-  - **Critical Auth & Security Packages** (`com.starter.core.security.*`, `com.starter.core.modules.auth.*`, `com.starter.core.modules.session.*`): `147 / 676` lines (**21.7%**)
-- **Hosted CI Combined Report (Surefire + Failsafe)**:
-  - Generated and uploaded in artifact `test-and-coverage-reports` on run [`48122234275`](https://github.com/manishsainiskr/spring-boot-core-starter/actions/runs/48122234275) (exact combined numbers are in the CI step log / downloadable artifact; critical auth/security target remains 80%).
+- **MockMvc Contract Tests**: **PASSED** (`Phase6ContractOpenApiTest` validates `BffAuthController`, `AuthController` HttpOnly cookie, `PageResponse`, `ApiErrorResponse`, and `/api/v1/health`).
+- **Live Frontend E2E**: **PENDING** — will be verified in the upcoming `fullstack-integration-starter` project without modifying `nextjs-core-starter` or `react-admin-starter`.
 
-## 4. Frontend Contract Verification Status
+## 4. Repository & Release Status
 
-- **Verified via MockMvc**: `Phase6ContractOpenApiTest` validates `BffAuthController` (`/api/v1/auth/bff/login`), `AuthController` (`HttpOnly` refresh cookie, no `refreshToken` in JSON), `PageResponse` (`number`, `size`, `totalElements`, `first`, `last`), `ApiErrorResponse` (`fieldErrors`), and unwrapped `/api/v1/health`.
-- **Not Executed**: Live end-to-end HTTP/browser integration against running `nextjs-core-starter` and `react-admin-starter` processes.
-
-## 5. Repository & Release Status
-
-- **GitHub Template Repository**: Enabled (`is_template: true` on `manishsainiskr/spring-boot-core-starter`).
-- **`v1.0.0` Release Tag**: Does not exist yet (held until `NVD_API_KEY` is configured, OWASP Dependency-Check passes, and critical security coverage / live frontend E2E gates are reviewed).
+- **GitHub Template Repository**: **ENABLED** (`is_template: true` on `manishsainiskr/spring-boot-core-starter`).
+- **`v1.0.0` Release Tag**: **DOES NOT EXIST** (held in Release Candidate status until `NVD_API_KEY` OWASP scan passes, combined critical security coverage >= 80% is confirmed, and live frontend E2E is completed).

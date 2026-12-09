@@ -99,8 +99,8 @@
 
 ## Phase 8 — Production Readiness
 
-- [x] Expand unit, MockMvc, ArchUnit architecture boundary, and JaCoCo coverage (34 tests passing; JaCoCo report generated)
+- [x] Expand unit, MockMvc, ArchUnit architecture boundary, and security regression tests (38 Surefire tests + 4 `InfrastructureIntegrationIT` tests passing; JaCoCo configured to merge Surefire + Failsafe)
 - [x] Create multi-stage non-root `Dockerfile`, `compose.yml` (profiles for MongoDB, Redis, RabbitMQ, Mailpit), `.github/workflows/ci.yml`
 - [x] Execute isolated 3-config fresh-project verification in `%TEMP%` (minimal, CRUD generator, renamed client project) and clean up
-- [x] Run secret scan, deliver `AUDIT_REPORT.md` & `RELEASE_CHECKLIST.md`, update `TASKS.md` (OWASP Dependency-Check skipped offline)
-- [x] Report final results (explicitly noting Docker/Testcontainers/live external services as unexecuted because Docker is unavailable)
+- [x] Verify hosted Ubuntu CI (`Run 48219675767`: Testcontainers, Docker build, Compose live startup passed; `owasp` job blocked pending `NVD_API_KEY` secret)
+- [x] Deliver updated `AUDIT_REPORT.md` & `RELEASE_CHECKLIST.md` (live frontend E2E pending `fullstack-integration-starter`; `v1.0.0` tag held pending OWASP + coverage gates)

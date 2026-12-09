@@ -2,7 +2,12 @@
 
 All notable changes to `spring-boot-core-starter` are documented in this file.
 
-## [1.0.0] - 2026-12-08
+## [1.0.0-rc.1] - 2026-12-09
+
+### Added
+- **Release Verification**: Added `InfrastructureIntegrationIT` (MongoDB 7.0 replica set, Redis 7.4, RabbitMQ 3.13, Mailpit), `Phase8SecurityCoverageTest` (38 total Surefire tests + 4 Failsafe ITs), JaCoCo Surefire+Failsafe merging, and hosted GitHub Actions verification (Run `48219675767`).
+
+## [1.0.0-alpha] - 2026-12-08
 
 ### Added
 - **Phase 0 & 1**: Spring Boot 3.5.16 + Java 21 + MongoDB foundation, `ApiResponse`/`ApiErrorResponse`/`PageResponse`, `GlobalExceptionHandler`, `RequestCorrelationFilter`, custom validators, `MongoMigrationRunner`, and Spotless/Enforcer/JaCoCo.
