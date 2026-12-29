@@ -1,5 +1,6 @@
 package com.starter.core.modules.settings.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.settings.dto.request.UpsertSettingRequest;
 import com.starter.core.modules.settings.dto.response.SettingResponse;
@@ -17,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/settings")
+@RequestMapping(ApiConstants.ROUTE_SETTINGS)
 @RequiredArgsConstructor
 public class SettingsController {
 

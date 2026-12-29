@@ -1,5 +1,6 @@
 package com.starter.core.config;
 
+import com.starter.core.common.constants.ApiConstants;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,7 +14,8 @@ public class WebPerformanceConfig {
     public FilterRegistrationBean<ShallowEtagHeaderFilter> shallowEtagHeaderFilter() {
         FilterRegistrationBean<ShallowEtagHeaderFilter> registration =
                 new FilterRegistrationBean<>(new ShallowEtagHeaderFilter());
-        registration.addUrlPatterns("/api/v1/settings/public", "/api/v1/permissions");
+        registration.addUrlPatterns(
+                ApiConstants.ROUTE_SETTINGS + "/public", ApiConstants.ROUTE_PERMISSIONS);
         return registration;
     }
 }

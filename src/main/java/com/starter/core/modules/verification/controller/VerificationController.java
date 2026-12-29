@@ -1,5 +1,6 @@
 package com.starter.core.modules.verification.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.verification.dto.request.RequestOtpRequest;
 import com.starter.core.modules.verification.dto.request.VerifyOtpRequest;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  * and raw OTP codes are never returned in HTTP responses.
  */
 @RestController
-@RequestMapping("/api/v1/verification/otp")
+@RequestMapping(ApiConstants.ROUTE_VERIFICATION_OTP)
 @RequiredArgsConstructor
 public class VerificationController {
 

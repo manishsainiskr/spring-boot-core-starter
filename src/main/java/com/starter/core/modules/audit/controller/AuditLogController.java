@@ -1,5 +1,6 @@
 package com.starter.core.modules.audit.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.pagination.PageRequestDto;
 import com.starter.core.common.pagination.PageResponse;
 import com.starter.core.common.response.ApiResponse;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/audit-logs")
+@RequestMapping(ApiConstants.ROUTE_AUDIT_LOGS)
 @RequiredArgsConstructor
 public class AuditLogController {
 

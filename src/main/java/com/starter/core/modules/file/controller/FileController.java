@@ -1,5 +1,6 @@
 package com.starter.core.modules.file.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.file.dto.response.FileMetadataResponse;
 import com.starter.core.modules.file.service.FileStorageService;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/v1/files")
+@RequestMapping(ApiConstants.ROUTE_FILES)
 @RequiredArgsConstructor
 public class FileController {
 

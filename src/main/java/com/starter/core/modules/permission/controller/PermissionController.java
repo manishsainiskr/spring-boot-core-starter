@@ -1,5 +1,6 @@
 package com.starter.core.modules.permission.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.permission.dto.response.PermissionResponse;
 import com.starter.core.modules.permission.service.PermissionService;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/permissions")
+@RequestMapping(ApiConstants.ROUTE_PERMISSIONS)
 @RequiredArgsConstructor
 public class PermissionController {
 

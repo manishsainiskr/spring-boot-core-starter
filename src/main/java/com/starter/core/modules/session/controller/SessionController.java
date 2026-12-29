@@ -1,5 +1,6 @@
 package com.starter.core.modules.session.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.auth.dto.response.SessionSummaryResponse;
 import com.starter.core.modules.session.service.SessionService;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping({"/api/v1/sessions", "/api/v1/auth/sessions"})
+@RequestMapping({ApiConstants.ROUTE_SESSIONS, ApiConstants.ROUTE_AUTH_SESSIONS})
 @RequiredArgsConstructor
 public class SessionController {
 

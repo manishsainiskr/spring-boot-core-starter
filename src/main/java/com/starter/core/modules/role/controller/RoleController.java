@@ -1,5 +1,6 @@
 package com.starter.core.modules.role.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.role.dto.request.AssignPermissionsRequest;
 import com.starter.core.modules.role.dto.request.CreateRoleRequest;
@@ -25,7 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/roles")
+@RequestMapping(ApiConstants.ROUTE_ROLES)
 @RequiredArgsConstructor
 public class RoleController {
 

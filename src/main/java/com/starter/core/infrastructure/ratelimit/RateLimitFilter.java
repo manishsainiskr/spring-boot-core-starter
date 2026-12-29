@@ -55,11 +55,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
         int maxRequests;
         Duration window;
 
-        if (path.startsWith("/api/v1/auth/login") || path.startsWith("/api/v1/auth/bff/login")) {
+        if (path.startsWith(ApiConstants.ROUTE_AUTH + "/login")
+                || path.startsWith(ApiConstants.ROUTE_AUTH_BFF + "/login")) {
             bucket = "auth-login";
             maxRequests = cfg.getLoginMaxAttempts();
             window = Duration.ofSeconds(cfg.getLoginWindowSeconds());
-        } else if (path.startsWith("/api/v1/verification/otp")) {
+        } else if (path.startsWith(ApiConstants.ROUTE_VERIFICATION_OTP)) {
             bucket = "otp";
             maxRequests = cfg.getOtpMaxAttempts();
             window = Duration.ofSeconds(cfg.getOtpWindowSeconds());

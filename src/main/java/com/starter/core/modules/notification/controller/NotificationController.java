@@ -1,5 +1,6 @@
 package com.starter.core.modules.notification.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.pagination.PageRequestDto;
 import com.starter.core.common.pagination.PageResponse;
 import com.starter.core.common.response.ApiResponse;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/notifications")
+@RequestMapping(ApiConstants.ROUTE_NOTIFICATIONS)
 @RequiredArgsConstructor
 public class NotificationController {
 

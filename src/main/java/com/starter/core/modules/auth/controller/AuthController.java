@@ -1,5 +1,6 @@
 package com.starter.core.modules.auth.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.auth.dto.request.ChangePasswordRequest;
 import com.starter.core.modules.auth.dto.request.LoginRequest;
@@ -28,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  * cookies and are never exposed in JSON responses.
  */
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping(ApiConstants.ROUTE_AUTH)
 @RequiredArgsConstructor
 public class AuthController {
 

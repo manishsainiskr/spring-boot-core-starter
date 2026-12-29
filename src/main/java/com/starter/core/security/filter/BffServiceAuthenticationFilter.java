@@ -36,7 +36,7 @@ public class BffServiceAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return path == null || !path.startsWith("/api/v1/auth/bff/");
+        return path == null || !path.startsWith(ApiConstants.ROUTE_AUTH_BFF + "/");
     }
 
     @Override

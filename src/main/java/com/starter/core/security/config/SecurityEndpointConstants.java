@@ -1,30 +1,35 @@
 package com.starter.core.security.config;
 
+import com.starter.core.common.constants.ApiConstants;
+
 /** Centralized security route matchers for public access, CSRF exemptions, and Swagger UI. */
 public final class SecurityEndpointConstants {
 
     public static final String[] PUBLIC_GET_ENDPOINTS = {
-        "/api/v1/health", "/actuator/health", "/actuator/health/**", "/api/v1/settings/public"
+        ApiConstants.ROUTE_HEALTH,
+        "/actuator/health",
+        "/actuator/health/**",
+        ApiConstants.ROUTE_SETTINGS + "/public"
     };
 
     public static final String[] PUBLIC_AUTH_POST_ENDPOINTS = {
-        "/api/v1/auth/login",
-        "/api/v1/auth/register",
-        "/api/v1/auth/refresh",
-        "/api/v1/auth/logout",
-        "/api/v1/auth/forgot-password",
-        "/api/v1/auth/reset-password",
-        "/api/v1/auth/bff/**",
-        "/api/v1/verification/otp/**"
+        ApiConstants.ROUTE_AUTH + "/login",
+        ApiConstants.ROUTE_AUTH + "/register",
+        ApiConstants.ROUTE_AUTH + "/refresh",
+        ApiConstants.ROUTE_AUTH + "/logout",
+        ApiConstants.ROUTE_AUTH + "/forgot-password",
+        ApiConstants.ROUTE_AUTH + "/reset-password",
+        ApiConstants.ROUTE_AUTH_BFF + "/**",
+        ApiConstants.ROUTE_VERIFICATION_OTP + "/**"
     };
 
     public static final String[] CSRF_IGNORED_ENDPOINTS = {
-        "/api/v1/auth/login",
-        "/api/v1/auth/register",
-        "/api/v1/auth/forgot-password",
-        "/api/v1/auth/reset-password",
-        "/api/v1/auth/bff/**",
-        "/api/v1/verification/otp/**"
+        ApiConstants.ROUTE_AUTH + "/login",
+        ApiConstants.ROUTE_AUTH + "/register",
+        ApiConstants.ROUTE_AUTH + "/forgot-password",
+        ApiConstants.ROUTE_AUTH + "/reset-password",
+        ApiConstants.ROUTE_AUTH_BFF + "/**",
+        ApiConstants.ROUTE_VERIFICATION_OTP + "/**"
     };
 
     public static final String[] SWAGGER_ENDPOINTS = {

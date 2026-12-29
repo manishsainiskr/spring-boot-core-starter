@@ -1,5 +1,6 @@
 package com.starter.core.modules.example.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.pagination.PageResponse;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.example.dto.request.CreateExampleItemRequest;
@@ -26,7 +27,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/example-items")
+@RequestMapping(ApiConstants.ROUTE_EXAMPLE_ITEMS)
 @RequiredArgsConstructor
 @ConditionalOnProperty(
         prefix = "app.features",

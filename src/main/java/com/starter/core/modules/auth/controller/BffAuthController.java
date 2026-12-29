@@ -1,5 +1,6 @@
 package com.starter.core.modules.auth.controller;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.response.ApiResponse;
 import com.starter.core.modules.auth.dto.request.BffRefreshRequest;
 import com.starter.core.modules.auth.dto.request.LoginRequest;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Server-to-server BFF authentication endpoints protected by BffServiceAuthenticationFilter. */
 @RestController
-@RequestMapping("/api/v1/auth/bff")
+@RequestMapping(ApiConstants.ROUTE_AUTH_BFF)
 @RequiredArgsConstructor
 public class BffAuthController {
 

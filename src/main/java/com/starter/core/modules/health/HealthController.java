@@ -1,5 +1,6 @@
 package com.starter.core.modules.health;
 
+import com.starter.core.common.constants.ApiConstants;
 import java.time.Instant;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
@@ -9,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Unwrapped health endpoint compatible with load balancers and both frontend health checks. */
 @RestController
-@RequestMapping("/api/v1/health")
+@RequestMapping(ApiConstants.ROUTE_HEALTH)
 public class HealthController {
 
     @GetMapping

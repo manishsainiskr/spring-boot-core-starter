@@ -81,7 +81,6 @@ public class SecurityProperties {
 
         @Min(100)
         private int inMemoryEvictionThreshold = 10_000;
-        @Min(100) private int inMemoryEvictionThreshold = 10_000;
     }
 
     @Getter
