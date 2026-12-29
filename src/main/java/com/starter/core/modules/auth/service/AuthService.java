@@ -22,6 +22,10 @@ import com.starter.core.security.principal.AuthenticatedUser;
 import java.time.Instant;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -37,6 +41,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final SecurityProperties securityProperties;
     private final FeatureFlagsProperties featureFlags;
+    private final MongoTemplate mongoTemplate;
 
     public AuthIssueResult login(
             LoginRequest request, String deviceName, String userAgent, String ipAddress) {
@@ -59,8 +64,10 @@ public class AuthService {
             throw new ForbiddenException("Account is not active.");
         }
 
-        user.setLastLoginAt(Instant.now());
-        userRepository.save(user);
+        mongoTemplate.updateFirst(
+                Query.query(Criteria.where("_id").is(user.getId())),
+                new Update().set("lastLoginAt", Instant.now()),
+                User.class);
 
         return issueSessionAndTokens(user, deviceName, userAgent, ipAddress);
     }

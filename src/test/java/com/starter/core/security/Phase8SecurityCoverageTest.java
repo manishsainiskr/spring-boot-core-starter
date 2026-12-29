@@ -78,7 +78,14 @@ class Phase8SecurityCoverageTest {
 
         AuthService authService =
                 new AuthService(
-                        userRepo, encoder, permEval, sessionService, jwtService, secProps, flags);
+                        userRepo,
+                        encoder,
+                        permEval,
+                        sessionService,
+                        jwtService,
+                        secProps,
+                        flags,
+                        mock(MongoTemplate.class));
 
         User activeUser = new User();
         activeUser.setId("u1");
