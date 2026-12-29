@@ -1,6 +1,7 @@
 package com.starter.core.infrastructure.ratelimit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.exception.ErrorCode;
 import com.starter.core.common.response.FilterErrorResponseWriter;
 import com.starter.core.config.SecurityProperties;
@@ -74,7 +75,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         try {
             RateLimitStore.RateLimitDecision decision =
                     rateLimitStore.tryConsume(key, maxRequests, window);
-            response.setHeader("X-RateLimit-Remaining", String.valueOf(decision.remaining()));
+            response.setHeader(
+                    ApiConstants.HEADER_RATE_LIMIT_REMAINING, String.valueOf(decision.remaining()));
             if (!decision.allowed()) {
                 writeTooManyRequests(response, request, decision.retryAfterSeconds());
                 return;
@@ -96,7 +98,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
         String remoteAddr = request.getRemoteAddr();
         if (securityProperties.getTrustedProxies().contains(remoteAddr)) {
-            String forwarded = request.getHeader("X-Forwarded-For");
+            String forwarded = request.getHeader(ApiConstants.HEADER_FORWARDED_FOR);
             if (StringUtils.hasText(forwarded)) {
                 return "ip:" + forwarded.split(",", 2)[0].trim();
             }
@@ -107,7 +109,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private void writeTooManyRequests(
             HttpServletResponse response, HttpServletRequest request, long retryAfterSeconds)
             throws IOException {
-        response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
+        response.setHeader(ApiConstants.HEADER_RETRY_AFTER, String.valueOf(retryAfterSeconds));
         FilterErrorResponseWriter.write(
                 response,
                 objectMapper,

@@ -1,6 +1,7 @@
 package com.starter.core.infrastructure.redis;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.starter.core.config.AppProperties;
 import java.time.Duration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.EnableCaching;
@@ -36,10 +37,13 @@ public class RedisConfig {
 
     @Bean
     public RedisCacheManager redisCacheManager(
-            RedisConnectionFactory connectionFactory, ObjectMapper objectMapper) {
+            RedisConnectionFactory connectionFactory,
+            ObjectMapper objectMapper,
+            AppProperties appProperties) {
         RedisCacheConfiguration defaults =
                 RedisCacheConfiguration.defaultCacheConfig()
-                        .entryTtl(Duration.ofMinutes(15))
+                        .entryTtl(
+                                Duration.ofMinutes(appProperties.getRedis().getDefaultTtlMinutes()))
                         .disableCachingNullValues()
                         .serializeKeysWith(
                                 RedisSerializationContext.SerializationPair.fromSerializer(

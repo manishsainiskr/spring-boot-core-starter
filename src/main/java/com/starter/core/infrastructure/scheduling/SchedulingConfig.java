@@ -1,5 +1,6 @@
 package com.starter.core.infrastructure.scheduling;
 
+import com.starter.core.config.AppProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,12 +17,13 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 public class SchedulingConfig {
 
     @Bean
-    public ThreadPoolTaskScheduler taskScheduler() {
+    public ThreadPoolTaskScheduler taskScheduler(AppProperties appProperties) {
+        AppProperties.Scheduling cfg = appProperties.getScheduling();
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
-        scheduler.setPoolSize(4);
-        scheduler.setThreadNamePrefix("starter-scheduler-");
+        scheduler.setPoolSize(cfg.getPoolSize());
+        scheduler.setThreadNamePrefix(cfg.getThreadNamePrefix());
         scheduler.setWaitForTasksToCompleteOnShutdown(true);
-        scheduler.setAwaitTerminationSeconds(30);
+        scheduler.setAwaitTerminationSeconds(cfg.getAwaitTerminationSeconds());
         return scheduler;
     }
 }

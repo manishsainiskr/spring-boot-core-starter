@@ -8,6 +8,7 @@ import com.starter.core.modules.role.repository.RoleRepository;
 import com.starter.core.modules.user.entity.User;
 import com.starter.core.modules.user.enums.UserStatus;
 import com.starter.core.modules.user.repository.UserRepository;
+import com.starter.core.security.authorization.PermissionCodes;
 import com.starter.core.security.authorization.PermissionEvaluationService;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -36,27 +37,7 @@ import org.springframework.util.StringUtils;
         matchIfMissing = true)
 public class AdminBootstrapRunner implements ApplicationRunner {
 
-    private static final List<String> CORE_PERMISSIONS =
-            List.of(
-                    "dashboard.view",
-                    "users.read",
-                    "users.create",
-                    "users.update",
-                    "users.delete",
-                    "users.assign-role",
-                    "users.export",
-                    "roles.read",
-                    "roles.create",
-                    "roles.update",
-                    "roles.delete",
-                    "roles.assign-permission",
-                    "roles.manage",
-                    "permissions.read",
-                    "audit-logs.read",
-                    "settings.manage",
-                    "files.read",
-                    "files.upload",
-                    "files.delete");
+    private static final List<String> CORE_PERMISSIONS = PermissionCodes.CORE_PERMISSIONS;
 
     private final PermissionRepository permissionRepository;
     private final RoleRepository roleRepository;

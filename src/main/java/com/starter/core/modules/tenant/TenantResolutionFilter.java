@@ -1,6 +1,7 @@
 package com.starter.core.modules.tenant;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.exception.ErrorCode;
 import com.starter.core.common.response.FilterErrorResponseWriter;
 import com.starter.core.security.principal.AuthenticatedUser;
@@ -28,7 +29,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @ConditionalOnProperty(prefix = "app.features", name = "multi-tenancy", havingValue = "true")
 public class TenantResolutionFilter extends OncePerRequestFilter {
 
-    public static final String TENANT_HEADER = "X-Tenant-ID";
+    public static final String TENANT_HEADER = ApiConstants.HEADER_TENANT_ID;
 
     private final TenantRepository tenantRepository;
     private final ObjectMapper objectMapper;
@@ -68,13 +69,13 @@ public class TenantResolutionFilter extends OncePerRequestFilter {
                     return;
                 }
                 TenantContext.setCurrentTenantId(resolvedTenant);
-                MDC.put("tenantId", resolvedTenant);
+                MDC.put(ApiConstants.MDC_TENANT_ID, resolvedTenant);
             }
 
             filterChain.doFilter(request, response);
         } finally {
             TenantContext.clear();
-            MDC.remove("tenantId");
+            MDC.remove(ApiConstants.MDC_TENANT_ID);
         }
     }
 

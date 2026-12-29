@@ -78,6 +78,10 @@ public class SecurityProperties {
         private int otpWindowSeconds = 300;
         private int apiMaxRequests = 120;
         private int apiWindowSeconds = 60;
+
+        @Min(100)
+        private int inMemoryEvictionThreshold = 10_000;
+        @Min(100) private int inMemoryEvictionThreshold = 10_000;
     }
 
     @Getter

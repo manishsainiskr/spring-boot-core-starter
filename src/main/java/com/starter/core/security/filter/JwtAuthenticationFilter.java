@@ -1,5 +1,6 @@
 package com.starter.core.security.filter;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.modules.session.service.SessionService;
 import com.starter.core.modules.user.entity.User;
 import com.starter.core.modules.user.enums.UserStatus;
@@ -35,12 +36,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (!StringUtils.hasText(header) || !header.startsWith("Bearer ")) {
+        if (!StringUtils.hasText(header) || !header.startsWith(ApiConstants.BEARER_PREFIX)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String token = header.substring(7).trim();
+        String token = header.substring(ApiConstants.BEARER_PREFIX.length()).trim();
         try {
             JwtService.DecodedJwt decoded = jwtService.validateAndDecode(token);
             if (!sessionService.isSessionActive(decoded.sessionId())) {

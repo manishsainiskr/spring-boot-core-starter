@@ -1,5 +1,6 @@
 package com.starter.core.security.filter;
 
+import com.starter.core.common.constants.ApiConstants;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,8 +18,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestCorrelationFilter extends OncePerRequestFilter {
 
-    public static final String CORRELATION_HEADER = "X-Correlation-ID";
-    public static final String MDC_KEY = "correlationId";
+    public static final String CORRELATION_HEADER = ApiConstants.HEADER_CORRELATION_ID;
+    public static final String MDC_KEY = ApiConstants.MDC_CORRELATION_ID;
 
     @Override
     protected void doFilterInternal(

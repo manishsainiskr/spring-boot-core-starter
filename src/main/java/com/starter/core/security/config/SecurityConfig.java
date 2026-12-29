@@ -1,7 +1,9 @@
 package com.starter.core.security.config;
 
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.config.AppProperties;
 import com.starter.core.config.FeatureFlagsProperties;
+import com.starter.core.security.authorization.PermissionCodes;
 import com.starter.core.security.filter.BffServiceAuthenticationFilter;
 import com.starter.core.security.filter.JwtAuthenticationFilter;
 import com.starter.core.security.handler.CustomAccessDeniedHandler;
@@ -9,6 +11,7 @@ import com.starter.core.security.handler.CustomAuthenticationEntryPoint;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -49,18 +52,15 @@ public class SecurityConfig {
                                                 CookieCsrfTokenRepository.withHttpOnlyFalse())
                                         .csrfTokenRequestHandler(requestHandler)
                                         .ignoringRequestMatchers(
-                                                "/api/v1/auth/login",
-                                                "/api/v1/auth/register",
-                                                "/api/v1/auth/forgot-password",
-                                                "/api/v1/auth/reset-password",
-                                                "/api/v1/auth/bff/**",
-                                                "/api/v1/verification/otp/**")
+                                                SecurityEndpointConstants.CSRF_IGNORED_ENDPOINTS)
                                         .ignoringRequestMatchers(
                                                 request -> {
                                                     String auth =
-                                                            request.getHeader("Authorization");
+                                                            request.getHeader(
+                                                                    HttpHeaders.AUTHORIZATION);
                                                     return auth != null
-                                                            && auth.startsWith("Bearer ");
+                                                            && auth.startsWith(
+                                                                    ApiConstants.BEARER_PREFIX);
                                                 }))
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -91,31 +91,18 @@ public class SecurityConfig {
                                                                         .SAME_ORIGIN)))
                 .authorizeHttpRequests(
                         auth -> {
-                            auth.requestMatchers(
-                                            "/api/v1/health",
-                                            "/actuator/health",
-                                            "/actuator/health/**",
-                                            "/api/v1/settings/public")
+                            auth.requestMatchers(SecurityEndpointConstants.PUBLIC_GET_ENDPOINTS)
                                     .permitAll();
                             auth.requestMatchers(
                                             HttpMethod.POST,
-                                            "/api/v1/auth/login",
-                                            "/api/v1/auth/register",
-                                            "/api/v1/auth/refresh",
-                                            "/api/v1/auth/logout",
-                                            "/api/v1/auth/forgot-password",
-                                            "/api/v1/auth/reset-password",
-                                            "/api/v1/auth/bff/**",
-                                            "/api/v1/verification/otp/**")
+                                            SecurityEndpointConstants.PUBLIC_AUTH_POST_ENDPOINTS)
                                     .permitAll();
                             if (featureFlags.isSwagger()) {
-                                auth.requestMatchers(
-                                                "/v3/api-docs/**",
-                                                "/swagger-ui/**",
-                                                "/swagger-ui.html")
+                                auth.requestMatchers(SecurityEndpointConstants.SWAGGER_ENDPOINTS)
                                         .permitAll();
                             }
-                            auth.requestMatchers("/actuator/**").hasAuthority("settings.manage");
+                            auth.requestMatchers("/actuator/**")
+                                    .hasAuthority(PermissionCodes.SETTINGS_MANAGE);
                             auth.anyRequest().authenticated();
                         })
                 .addFilterBefore(

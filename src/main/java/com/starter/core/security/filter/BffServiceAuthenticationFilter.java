@@ -1,6 +1,7 @@
 package com.starter.core.security.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.starter.core.common.constants.ApiConstants;
 import com.starter.core.common.exception.ErrorCode;
 import com.starter.core.common.response.FilterErrorResponseWriter;
 import com.starter.core.config.SecurityProperties;
@@ -25,8 +26,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @RequiredArgsConstructor
 public class BffServiceAuthenticationFilter extends OncePerRequestFilter {
 
-    public static final String BFF_SERVICE_ID_HEADER = "X-BFF-Service-Id";
-    public static final String BFF_SERVICE_SECRET_HEADER = "X-BFF-Service-Secret";
+    public static final String BFF_SERVICE_ID_HEADER = ApiConstants.HEADER_BFF_SERVICE_ID;
+    public static final String BFF_SERVICE_SECRET_HEADER = ApiConstants.HEADER_BFF_SERVICE_SECRET;
     public static final String BFF_AUTHENTICATED_ATTR = "BFF_SERVICE_AUTHENTICATED";
 
     private final SecurityProperties securityProperties;

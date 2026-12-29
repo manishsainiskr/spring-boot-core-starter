@@ -28,6 +28,11 @@ public class AppProperties {
     @Valid @NotNull private Cors cors = new Cors();
     @Valid @NotNull private Storage storage = new Storage();
     @Valid @NotNull private Realtime realtime = new Realtime();
+    @Valid @NotNull private Outbox outbox = new Outbox();
+    @Valid @NotNull private Email email = new Email();
+    @Valid @NotNull private Redis redis = new Redis();
+    @Valid @NotNull private HttpClient httpClient = new HttpClient();
+    @Valid @NotNull private Scheduling scheduling = new Scheduling();
 
     @Getter
     @Setter
@@ -87,5 +92,53 @@ public class AppProperties {
         private List<String> allowedOrigins =
                 new ArrayList<>(List.of("http://localhost:3000", "http://localhost:5173"));
         private long heartbeatIntervalMs = 25000L;
+    }
+
+    @Getter
+    @Setter
+    public static class Outbox {
+        @Min(500)
+        private long pollIntervalMs = 5000L;
+
+        @Min(1)
+        private int maxRetries = 5;
+
+        @Min(1)
+        private long initialBackoffSeconds = 5L;
+    }
+
+    @Getter
+    @Setter
+    public static class Email {
+        @NotBlank private String from = "noreply@example.com";
+    }
+
+    @Getter
+    @Setter
+    public static class Redis {
+        @Min(1)
+        private long defaultTtlMinutes = 15L;
+    }
+
+    @Getter
+    @Setter
+    public static class HttpClient {
+        @Min(1)
+        private int connectTimeoutSeconds = 5;
+
+        @Min(1)
+        private int readTimeoutSeconds = 15;
+    }
+
+    @Getter
+    @Setter
+    public static class Scheduling {
+        @Min(1)
+        private int poolSize = 4;
+
+        @Min(1)
+        private int awaitTerminationSeconds = 30;
+
+        @NotBlank private String threadNamePrefix = "starter-scheduler-";
     }
 }

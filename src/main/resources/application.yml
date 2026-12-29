@@ -96,6 +96,20 @@ app:
     local-base-path: ${STORAGE_LOCAL_PATH:./uploads}
     s3-bucket: ${S3_BUCKET:}
     s3-region: ${S3_REGION:us-east-1}
+  outbox:
+    poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:5000}
+    max-retries: ${OUTBOX_MAX_RETRIES:5}
+    initial-backoff-seconds: ${OUTBOX_INITIAL_BACKOFF_SECONDS:5}
+  email:
+    from: ${EMAIL_FROM:noreply@example.com}
+  redis:
+    default-ttl-minutes: ${REDIS_DEFAULT_TTL_MINUTES:15}
+  http-client:
+    connect-timeout-seconds: ${HTTP_CLIENT_CONNECT_TIMEOUT_SECONDS:5}
+    read-timeout-seconds: ${HTTP_CLIENT_READ_TIMEOUT_SECONDS:15}
+  scheduling:
+    pool-size: ${SCHEDULING_POOL_SIZE:4}
+    await-termination-seconds: ${SCHEDULING_AWAIT_TERMINATION_SECONDS:30}
   security:
     jwt:
       issuer: ${JWT_ISSUER:spring-boot-core-starter}

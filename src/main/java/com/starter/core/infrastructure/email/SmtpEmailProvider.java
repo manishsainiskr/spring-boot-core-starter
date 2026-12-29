@@ -1,10 +1,10 @@
 package com.starter.core.infrastructure.email;
 
 import com.starter.core.common.exception.ExternalServiceException;
+import com.starter.core.config.AppProperties;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -17,16 +17,14 @@ import org.springframework.util.StringUtils;
 public class SmtpEmailProvider implements EmailProvider {
 
     private final JavaMailSender mailSender;
-
-    @Value("${app.email.from:noreply@example.com}")
-    private String defaultFrom;
+    private final AppProperties appProperties;
 
     @Override
     public void send(EmailMessage message) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
-            helper.setFrom(defaultFrom);
+            helper.setFrom(appProperties.getEmail().getFrom());
             helper.setTo(message.to());
             helper.setSubject(message.subject());
             if (StringUtils.hasText(message.textBody())) {
