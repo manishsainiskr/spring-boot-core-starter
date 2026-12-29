@@ -2,7 +2,7 @@ package com.starter.core.security.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.starter.core.common.exception.ErrorCode;
-import com.starter.core.common.response.ApiErrorResponse;
+import com.starter.core.common.response.FilterErrorResponseWriter;
 import com.starter.core.config.SecurityProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -83,10 +82,6 @@ public class BffServiceAuthenticationFilter extends OncePerRequestFilter {
     private void reject(
             HttpServletResponse response, HttpStatus status, ErrorCode code, String message)
             throws IOException {
-        response.setStatus(status.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(
-                response.getOutputStream(),
-                ApiErrorResponse.of(status.value(), code.name(), message, null));
+        FilterErrorResponseWriter.write(response, objectMapper, status, code, message);
     }
 }

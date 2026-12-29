@@ -2,7 +2,7 @@ package com.starter.core.modules.tenant;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.starter.core.common.exception.ErrorCode;
-import com.starter.core.common.response.ApiErrorResponse;
+import com.starter.core.common.response.FilterErrorResponseWriter;
 import com.starter.core.security.principal.AuthenticatedUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.MDC;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -82,11 +81,7 @@ public class TenantResolutionFilter extends OncePerRequestFilter {
     private void writeForbidden(
             HttpServletResponse response, HttpServletRequest request, String message)
             throws IOException {
-        response.setStatus(HttpStatus.FORBIDDEN.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        ApiErrorResponse error =
-                ApiErrorResponse.of(
-                        HttpStatus.FORBIDDEN.value(), ErrorCode.FORBIDDEN.name(), message, null);
-        objectMapper.writeValue(response.getWriter(), error);
+        FilterErrorResponseWriter.write(
+                response, objectMapper, HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN, message);
     }
 }

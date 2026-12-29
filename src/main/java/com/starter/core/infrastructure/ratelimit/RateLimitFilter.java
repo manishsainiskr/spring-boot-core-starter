@@ -2,7 +2,7 @@ package com.starter.core.infrastructure.ratelimit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.starter.core.common.exception.ErrorCode;
-import com.starter.core.common.response.ApiErrorResponse;
+import com.starter.core.common.response.FilterErrorResponseWriter;
 import com.starter.core.config.SecurityProperties;
 import com.starter.core.security.principal.AuthenticatedUser;
 import jakarta.servlet.FilterChain;
@@ -14,10 +14,10 @@ import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
@@ -94,21 +94,25 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (auth != null && auth.getPrincipal() instanceof AuthenticatedUser user) {
             return "user:" + user.getUserId();
         }
-        return "ip:" + request.getRemoteAddr();
+        String remoteAddr = request.getRemoteAddr();
+        if (securityProperties.getTrustedProxies().contains(remoteAddr)) {
+            String forwarded = request.getHeader("X-Forwarded-For");
+            if (StringUtils.hasText(forwarded)) {
+                return "ip:" + forwarded.split(",", 2)[0].trim();
+            }
+        }
+        return "ip:" + remoteAddr;
     }
 
     private void writeTooManyRequests(
             HttpServletResponse response, HttpServletRequest request, long retryAfterSeconds)
             throws IOException {
-        response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        ApiErrorResponse error =
-                ApiErrorResponse.of(
-                        HttpStatus.TOO_MANY_REQUESTS.value(),
-                        ErrorCode.RATE_LIMIT_EXCEEDED.name(),
-                        "Too many requests. Please retry after " + retryAfterSeconds + " seconds.",
-                        null);
-        objectMapper.writeValue(response.getWriter(), error);
+        FilterErrorResponseWriter.write(
+                response,
+                objectMapper,
+                HttpStatus.TOO_MANY_REQUESTS,
+                ErrorCode.RATE_LIMIT_EXCEEDED,
+                "Too many requests. Please retry after " + retryAfterSeconds + " seconds.");
     }
 }

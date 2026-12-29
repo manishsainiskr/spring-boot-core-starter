@@ -2,13 +2,12 @@ package com.starter.core.security.handler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.starter.core.common.exception.ErrorCode;
-import com.starter.core.common.response.ApiErrorResponse;
+import com.starter.core.common.response.FilterErrorResponseWriter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
@@ -25,14 +24,11 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
             HttpServletResponse response,
             AuthenticationException authException)
             throws IOException {
-        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        ApiErrorResponse payload =
-                ApiErrorResponse.of(
-                        HttpStatus.UNAUTHORIZED.value(),
-                        ErrorCode.UNAUTHORIZED.name(),
-                        "Authentication is required or your session has expired.",
-                        null);
-        objectMapper.writeValue(response.getOutputStream(), payload);
+        FilterErrorResponseWriter.write(
+                response,
+                objectMapper,
+                HttpStatus.UNAUTHORIZED,
+                ErrorCode.UNAUTHORIZED,
+                "Authentication is required or your session has expired.");
     }
 }

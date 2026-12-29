@@ -82,12 +82,7 @@ public class FileStorageService {
                 fileMetadataRepository
                         .findById(id)
                         .orElseThrow(() -> new ResourceNotFoundException("File", id));
-        boolean isOwner = actor.getUserId().equals(metadata.getOwnerId());
-        boolean isAdmin =
-                actor.getRoles().contains(PermissionEvaluationService.SUPER_ADMIN_ROLE_CODE);
-        if (!isOwner && !isAdmin) {
-            throw new ForbiddenException("You do not have permission to delete this file.");
-        }
+        ensureOwnerOrAdmin(metadata, actor, "You do not have permission to delete this file.");
         storageProvider.delete(metadata.getObjectKey());
         fileMetadataRepository.delete(metadata);
     }
@@ -100,13 +95,18 @@ public class FileStorageService {
         if (metadata.isPublic()) {
             return metadata;
         }
+        ensureOwnerOrAdmin(metadata, actor, "You do not have permission to access this file.");
+        return metadata;
+    }
+
+    private void ensureOwnerOrAdmin(
+            FileMetadata metadata, AuthenticatedUser actor, String message) {
         boolean isOwner = actor.getUserId().equals(metadata.getOwnerId());
         boolean isAdmin =
                 actor.getRoles().contains(PermissionEvaluationService.SUPER_ADMIN_ROLE_CODE);
         if (!isOwner && !isAdmin) {
-            throw new ForbiddenException("You do not have permission to access this file.");
+            throw new ForbiddenException(message);
         }
-        return metadata;
     }
 
     private FileMetadataResponse toResponse(FileMetadata metadata) {

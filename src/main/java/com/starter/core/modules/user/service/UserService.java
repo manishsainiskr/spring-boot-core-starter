@@ -98,9 +98,7 @@ public class UserService {
         User user = userMapper.toEntity(request);
         user.setEmail(request.email().trim());
         user.setNormalizedEmail(normalizedEmail);
-        user.setDisplayName(
-                (request.firstName() + " " + (request.lastName() != null ? request.lastName() : ""))
-                        .trim());
+        user.setDisplayName(buildDisplayName(request.firstName(), request.lastName()));
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setRoleIds(targetRoleIds);
         user.setStatus(UserStatus.ACTIVE);
@@ -113,11 +111,7 @@ public class UserService {
         User user = findActiveUser(id);
         userMapper.updateEntity(request, user);
         if (request.firstName() != null || request.lastName() != null) {
-            user.setDisplayName(
-                    (user.getFirstName()
-                                    + " "
-                                    + (user.getLastName() != null ? user.getLastName() : ""))
-                            .trim());
+            user.setDisplayName(buildDisplayName(user.getFirstName(), user.getLastName()));
         }
         return userMapper.toResponse(userRepository.save(user));
     }
@@ -156,5 +150,11 @@ public class UserService {
         return userRepository
                 .findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User", id));
+    }
+
+    private String buildDisplayName(String firstName, String lastName) {
+        String first = firstName != null ? firstName.trim() : "";
+        String last = lastName != null ? lastName.trim() : "";
+        return (first + " " + last).trim();
     }
 }

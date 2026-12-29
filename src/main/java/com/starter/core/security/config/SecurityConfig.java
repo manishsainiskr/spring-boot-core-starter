@@ -76,7 +76,12 @@ public class SecurityConfig {
                                                         ref.policy(
                                                                 ReferrerPolicyHeaderWriter
                                                                         .ReferrerPolicy
-                                                                        .STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
+                                                                        .STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                                        .permissionsPolicyHeader(
+                                                perm ->
+                                                        perm.policy(
+                                                                "camera=(), microphone=(),"
+                                                                        + " geolocation=()")))
                 .authorizeHttpRequests(
                         auth -> {
                             auth.requestMatchers(
