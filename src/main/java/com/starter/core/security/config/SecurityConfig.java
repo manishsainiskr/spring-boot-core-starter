@@ -18,6 +18,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -81,7 +82,13 @@ public class SecurityConfig {
                                                 perm ->
                                                         perm.policy(
                                                                 "camera=(), microphone=(),"
-                                                                        + " geolocation=()")))
+                                                                        + " geolocation=()"))
+                                        .crossOriginOpenerPolicy(
+                                                coop ->
+                                                        coop.policy(
+                                                                CrossOriginOpenerPolicyHeaderWriter
+                                                                        .CrossOriginOpenerPolicy
+                                                                        .SAME_ORIGIN)))
                 .authorizeHttpRequests(
                         auth -> {
                             auth.requestMatchers(
